@@ -9,10 +9,21 @@ import {
   UsePaginationInstanceProps,
   UseSortByInstanceProps,
   UseSortByColumnProps,
-  HeaderGroup,
+  HeaderGroup as ReactTableHeaderGroup,
   Row,
-  Cell
+  Cell,
+  ColumnInstance,
+  UseSortByColumnProps as UseSortByColumnPropsBase
 } from 'react-table';
+
+// Extend the base HeaderGroup type to include our custom properties
+type HeaderGroup<T extends object> = ReactTableHeaderGroup<T> & {
+  isSortable?: boolean;
+  isSorted?: boolean;
+  isSortedDesc?: boolean;
+  getSortByToggleProps: () => any;
+  render: (type: string) => React.ReactNode;
+};
 
 type DataTableColumn<T extends object> = Column<T> & {
   isSortable?: boolean;
@@ -72,7 +83,7 @@ const DataTable = <T extends object>({
     state: { pageIndex, pageSize }
   } = useTable<T>(
     {
-      columns,
+      columns: columns as Column<T>[],
       data: filteredData,
       initialState: { 
         pageIndex: 0,
@@ -143,7 +154,7 @@ const DataTable = <T extends object>({
                   {...headerGroup.getHeaderGroupProps()}
                   key={`header-group-${headerGroupIndex}`}
                 >
-                  {headerGroup.headers.map((column: HeaderGroup<T> & { isSortable?: boolean }, columnIndex: number) => {
+                  {headerGroup.headers.map((column: ColumnInstance<T>, columnIndex: number) => {
                     const sortable = column.isSortable !== false;
                     const sortProps = sortable && 'getSortByToggleProps' in column 
                       ? column.getSortByToggleProps() 
